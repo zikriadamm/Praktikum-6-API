@@ -16,6 +16,7 @@ const DATA_FILE = path.join(__dirname, 'data', 'destinations.json');
 const REGION_FILE = path.join(__dirname, 'data', 'regions.json');
 const KEY_FILE = path.join(__dirname, 'data', 'api-keys.json');
 const USER_FILE = path.join(__dirname, 'data', 'users.json');
+const OPENAPI_FILE = path.join(__dirname, 'openapi.yaml');
 const TOKEN_SECRET = process.env.TOKEN_SECRET;
 const MASA_TOKEN = 3600;
 const V1_BERAKHIR = '2027-06-30T00:00:00Z';
@@ -592,6 +593,19 @@ async function tanganiGraphQL(req, res) {
 async function router(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const segmen = url.pathname.split('/').filter(Boolean);
+
+  if (url.pathname === '/openapi.yaml') {
+    if (req.method !== 'GET') {
+      res.setHeader('Allow', 'GET');
+      return kirimError(res, 405, 'Endpoint /openapi.yaml hanya menerima method GET');
+    }
+    const isi = await fs.readFile(OPENAPI_FILE, 'utf8');
+    res.writeHead(200, {
+      'Content-Type': 'text/yaml',
+      'Content-Length': Buffer.byteLength(isi)
+    });
+    return res.end(isi);
+  }
 
   const aplikasi = await periksaApiKey(req);
   console.log(`  aplikasi: ${aplikasi.client}`);
